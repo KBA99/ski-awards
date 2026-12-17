@@ -645,7 +645,9 @@ function localDb(){
   // A voting link from the host turns a new phone into a guest ballot.
   const jm = /^#join=([A-Za-z0-9_-]+)/.exec(location.hash || ""), join = jm ? dec(jm[1]) : null;
   if (join && join.e && Array.isArray(join.p) && Array.isArray(join.a)){
-    if (fresh || role === "guest"){
+    // A host phone nobody has set up yet (opened the plain address first) can still join.
+    const unused = !Object.keys(mem).some(k => k.startsWith("people/") || k.startsWith("votes/"));
+    if (fresh || role === "guest" || unused){
       const keep = role === "guest" && mem["config/event"] && mem["config/event"].eid === join.e ? mem["votes/guest"] : null;
       mem = {"config/event": {title: join.t || DEFAULTS.title, open: true, allowSelf: !!join.s, eid: join.e}};
       join.p.forEach((r, n) => { mem["people/" + r[0]] = {name: String(r[1]), order: n + 1}; });
