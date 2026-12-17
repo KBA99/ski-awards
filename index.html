@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ski trip awards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{/* Piste-sign look: snow page, ink type, one pole-orange accent. Condensed signage caps for award names, numbered discs like run markers. One column for voters, two for the host on wide screens. */
+--bg:#eef3f7;--surface:#fff;--wash:#e1eaf1;--ink:#0f2233;--muted:#4f6274;--line:#cbd6df;--accent:#c4410c;--on-accent:#fff;--good:#17794f;--on-good:#fff;
+--display:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1620;--surface:#13222f;--wash:#1a2e3f;--ink:#e9f0f6;--muted:#93a7b8;--line:#2a4054;--accent:#ff8348;--on-accent:#1d0d04;--good:#52c492;--on-good:#06281a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1620;--surface:#13222f;--wash:#1a2e3f;--ink:#e9f0f6;--muted:#93a7b8;--line:#2a4054;--accent:#ff8348;--on-accent:#1d0d04;--good:#52c492;--on-good:#06281a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.015em;line-height:1.02;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 16px;max-width:1080px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{font-size:1.7rem;overflow-wrap:anywhere}
+.disc{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 1.2rem/1 var(--display)}
+.disc.sealed{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--line)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--wash);border-radius:12px}
+.tabs a{padding:9px 16px;border-radius:9px;color:var(--muted);font-weight:600;text-decoration:none;min-height:44px;display:grid;place-items:center}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,34,51,.18)}
+</style>
+<header class="top">
+  <div class="brand"><span class="disc" aria-hidden="true">&#9650;</span><h1 id="site-title">Ski trip awards</h1></div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#vote" id="tab-vote" aria-current="page">Vote</a>
+    <a href="#results" id="tab-results">Results</a>
+    <a href="#admin" id="tab-admin" hidden>Admin</a>
+  </nav>
+</header>
+
+<style>
+main{max-width:1080px;margin:0 auto;padding:4px 16px 72px}
+.view{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.view.wide{max-width:none}
+.notice{max-width:660px;margin:0 auto 14px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--surface);border-radius:6px;color:var(--ink)}
+.loading{color:var(--muted);padding:28px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:2rem}
+.card h3{font-size:1.35rem}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;min-height:48px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted);padding-inline:10px}
+.btn.slim{min-height:40px;padding:6px 12px;font-size:.92rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[data-armed]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.grow{flex:1 1 auto}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:11px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;text-align:center}
+#toast.show{opacity:1}
+</style>
+<main>
+  <p id="notice" class="notice" hidden></p>
+
+  <style>
+  .kicker{font-weight:600;color:var(--muted);font-size:.95rem}
+  .award-name{font-size:clamp(2.6rem,11vw,4.4rem);overflow-wrap:anywhere}
+  .blurb{font-size:1.1rem;color:var(--muted);max-width:44ch;margin-top:8px}
+  .kicker{margin-bottom:4px}
+  .trail{position:relative;display:flex;gap:7px;align-items:center;overflow-x:auto;padding:5px 4px;margin:-5px -4px;scrollbar-width:none}
+  .trail::-webkit-scrollbar{display:none}
+  .group{font:700 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent);margin-top:6px}
+  .award-name.long{font-size:clamp(1.9rem,7.6vw,3rem)}
+  .trail button{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:600 .9rem/1 var(--body);cursor:pointer;padding:0}
+  .trail button.picked{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .trail button.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+  .noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+  .nom{appearance:none;min-height:58px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:1.08rem;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+  .nom:hover:not([disabled]){border-color:var(--ink)}
+  .nom[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .nom[disabled]{opacity:.55;cursor:not-allowed}
+  .tag{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--good);flex:none}
+  .review{display:flex;flex-direction:column;gap:8px}
+  .review button{appearance:none;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;min-height:58px}
+  .review button:hover{border-color:var(--ink)}
+  .review .aw{display:block;font-size:.88rem;color:var(--muted);font-weight:500}
+  .review .pk{display:block;font-weight:600;font-size:1.08rem}
+  .review .none{color:var(--muted);font-weight:500}
+  .ticket{position:relative;border-style:dashed;border-width:2px;overflow:hidden}
+  .stamp{align-self:flex-start;font:700 2.4rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:3px solid var(--accent);border-radius:8px;padding:6px 14px;transform:rotate(-4deg);margin:6px 0 8px;animation:stamp .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes stamp{from{transform:rotate(-4deg) scale(1.5);opacity:.2}to{transform:rotate(-4deg) scale(1);opacity:1}}
+  </style>
+  <section id="view-vote" class="view" aria-label="Vote"><p class="loading">Loading the ballot…</p></section>
+
+  <style>
+  .board{display:flex;flex-direction:column;gap:10px}
+  .res{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .res .body{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .res h3{font-size:1.3rem;color:var(--muted)}
+  .res.out h3{font-size:1.05rem}
+  .res .winner{font:700 clamp(2rem,8vw,2.9rem)/1.02 var(--display);text-transform:uppercase;letter-spacing:.015em;overflow-wrap:anywhere;margin:2px 0}
+  .res.pop{animation:pop .7s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes pop{0%{transform:scale(.94);box-shadow:0 0 0 0 var(--accent)}55%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 30%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+  </style>
+  <section id="view-results" class="view" aria-label="Results" hidden></section>
+
+  <style>
+  .admin{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:900px){.admin{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.admin .status{grid-column:1/-1}}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .status{flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px}
+  .status .big{font:700 3rem/1 var(--display);font-variant-numeric:tabular-nums}
+  .status .mid{flex:1 1 220px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .meter{height:10px;border-radius:99px;background:var(--wash);overflow:hidden}
+  .meter span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .pill{display:inline-block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.live{background:var(--good);border-color:var(--good);color:var(--on-good)}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .cer{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .cer .hd{display:flex;gap:12px;align-items:center}
+  .cer .hd .tx{flex:1;min-width:0}
+  .cer h3{font-size:1.3rem;overflow-wrap:anywhere}
+  .tie{background:var(--wash);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .bars{display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+  .bar{display:grid;grid-template-columns:minmax(70px,30%) 1fr 2ch;gap:10px;align-items:center;font-size:.95rem}
+  .bar i{display:block;height:12px;border-radius:4px;background:var(--ink);min-width:4px}
+  .bar b{text-align:right}
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+  .arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .arow .fields{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .arow>.btn{align-self:start}
+  input[type=text],textarea{width:100%;min-height:46px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:1rem}
+  textarea{min-height:120px;resize:vertical}
+  label.fld{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.92rem}
+  label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+  label.chk input{width:22px;height:22px;accent-color:var(--accent)}
+  details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+  ol.how{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  </style>
+  <section id="view-admin" class="view wide" aria-label="Admin" hidden></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()){
+    if (kid == null || kid === false || kid === "") continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+
+const DEFAULTS = {title: "Ski trip awards", open: true, allowSelf: false};
+const S = {ready: false, noDb: false, isOwner: false, canWrite: null, uid: null, cfg: {...DEFAULTS},
+  people: [], awards: [], results: {}, ballots: [], myBallot: null, got: {}, fresh: {}};
+let V = {route: "vote", stage: "who", me: null, picks: {}, step: 0, editing: false};
+const UI = {peek: new Set(), tie: null, seen: null, popAt: {}, saving: false};
+let db = null, user = null;
+
+/* ---------- helpers ---------- */
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name));
+const nameOf = id => (S.people.find(p => p.id === id) || {}).name || "Someone who left";
+const label = a => a.group ? a.group + " " + a.name.charAt(0).toLowerCase() + a.name.slice(1) : a.name;
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const joinNames = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1];
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3800); }
+function notice(msg){ const n = $("notice"); n.textContent = msg || ""; n.hidden = !msg; }
+const chains = new Map();
+function write(path, fn){ const p = (chains.get(path) || Promise.resolve()).catch(() => {}).then(fn); chains.set(path, p); return p; }
+const saveErr = () => toast("Couldn't save that. Check your connection and try again.");
+function armed(btn, fn){
+  btn.addEventListener("click", () => {
+    if (btn.dataset.armed){ clearTimeout(btn._t); delete btn.dataset.armed; btn.textContent = btn._label; fn(); return; }
+    btn._label = btn.textContent; btn.dataset.armed = "1"; btn.textContent = "Tap again to confirm";
+    btn._t = setTimeout(() => { delete btn.dataset.armed; btn.textContent = btn._label; }, 3500);
+  });
+  return btn;
+}
+function panel(title, text, ...actions){
+  return h("section", {class: "card"}, h("h2", null, title), h("p", {class: "muted"}, text), actions.filter(Boolean).length ? h("div", {class: "actions"}, actions) : null);
+}
+function linkBtn(route, label, cls){ return h("a", {class: "btn " + (cls || ""), href: "#" + route, onclick: e => go(e, route)}, label); }
+
+/* ---------- counting ---------- */
+function tally(){
+  const valid = new Set(S.people.map(p => p.id));
+  const voters = new Map();
+  for (const b of S.ballots){
+    if (!b || !valid.has(b.voter)) continue;
+    const cur = voters.get(b.voter);
+    if (!cur || (b.at || 0) > (cur.at || 0)) voters.set(b.voter, b);
+  }
+  const byAward = {};
+  for (const a of S.awards){
+    const counts = new Map(); let cast = 0;
+    for (const b of voters.values()){
+      const pick = b.picks && b.picks[a.id];
+      if (!pick || !valid.has(pick)) continue;
+      if (!S.cfg.allowSelf && pick === b.voter) continue;
+      counts.set(pick, (counts.get(pick) || 0) + 1); cast++;
+    }
+    let top = 0; for (const c of counts.values()) top = Math.max(top, c);
+    const leaders = top ? [...counts].filter(([, c]) => c === top).map(([id]) => id) : [];
+    byAward[a.id] = {counts, cast, top, leaders};
+  }
+  return {voters, byAward};
+}
+
+/* ---------- routing ---------- */
+const routeFromHash = () => ({"#results": "results", "#admin": "admin"})[location.hash] || "vote";
+function go(e, route){ if (e) e.preventDefault(); if (route !== "admin") UI.unlocked = false; V.route = route; try { location.hash = route; } catch (_){} render(); try { window.scrollTo(0, 0); } catch (_){} }
+addEventListener("hashchange", () => { const hs = location.hash || ""; if (/^#join=/.test(hs)){ location.reload(); return; } if (/^#ballot=/.test(hs)){ handleBallotHash(); return; } V.route = routeFromHash(); render(); });
+for (const r of ["vote", "results", "admin"]) $("tab-" + r).addEventListener("click", e => go(e, r));
+
+function render(){
+  $("site-title").textContent = S.cfg.title || DEFAULTS.title;
+  $("tab-admin").hidden = !S.isOwner;
+  if (S.guest){ $("tab-results").hidden = true; V.route = "vote"; }
+  for (const r of ["vote", "results", "admin"]){
+    const on = V.route === r;
+    $("view-" + r).hidden = !on;
+    if (on) $("tab-" + r).setAttribute("aria-current", "page"); else $("tab-" + r).removeAttribute("aria-current");
+  }
+  if (V.route === "vote") renderVote(); else if (V.route === "results") renderResults(); else renderAdmin();
+}
+
+/* ---------- voter page ---------- */
+function renderVote(){
+  const root = $("view-vote"); let kids;
+  if (S.noDb) kids = [panel("Sign in to load the ballot", "Open this page while signed in to Claude. If you're a guest tonight, vote on the host's phone instead.")];
+  else if (!S.ready) kids = [h("p", {class: "loading"}, "Loading the ballot…")];
+  else if (!S.people.length || !S.awards.length) kids = [panel("Not quite ready", S.isOwner ? "Add the people on the trip and check the awards on the Admin page, then come back here." : "The host is still setting things up. Check back in a minute.", S.isOwner && linkBtn("admin", "Open Admin", "primary"))];
+  else if (!S.cfg.open) kids = [panel("Voting is closed", "The ballots are in. Winners show up on the Results page as they're announced.", linkBtn("results", "See results", "primary"))];
+  else if (!S.isOwner && (S.canWrite === false || !S.uid)) kids = [panel("Voting is on the host's phone", "This device can follow along but can't cast a ballot. Grab the host's phone to vote, then watch the winners land on the Results page.", linkBtn("results", "See results", "primary"))];
+  else kids = ballotStage();
+  root.replaceChildren(...kids);
+  const on = root.querySelector(".trail .on");
+  if (on){ const t = on.parentNode; t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2; }
+}
+function ballotStage(){
+  if (V.me && !S.people.some(p => p.id === V.me)){ V.me = null; V.stage = "who"; }
+  if (!V.me && V.stage !== "who") V.stage = "who";
+  V.step = Math.min(Math.max(0, V.step | 0), S.awards.length - 1);
+  if (V.stage === "who") return whoStage();
+  if (V.stage === "review") return reviewStage();
+  if (V.stage === "done") return doneStage();
+  return awardStage();
+}
+function whoStage(){
+  const voted = S.isOwner ? new Set(tally().voters.keys()) : new Set();
+  const out = [
+    h("div", null, h("h2", {class: "award-name"}, S.isOwner ? "Who's voting?" : "Who are you?"),
+      h("p", {class: "blurb"}, S.isOwner ? "Tap your name, cast your votes, then pass the phone on." : "Tap your name to start your ballot.")),
+    h("div", {class: "noms"}, S.people.map(p => {
+      const done = voted.has(p.id);
+      return h("button", {class: "nom", type: "button", disabled: done, onclick: () => { V.me = p.id; V.picks = {}; V.step = 0; V.stage = "ballot"; V.editing = true; render(); }},
+        h("span", null, p.name), done && h("span", {class: "tag"}, "Voted"));
+    }))
+  ];
+  if (S.isOwner){
+    const all = voted.size >= S.people.length;
+    out.push(h("p", {class: "muted"}, voted.size + " of " + plural(S.people.length, "ballot") + " in." + (all ? " Everyone has voted." : " To redo a ballot, clear it on the Admin page.")));
+    if (all) out.push(h("div", {class: "actions"}, linkBtn("admin", "Announce the winners", "primary")));
+  }
+  return out;
+}
+let advT;
+function awardStage(){
+  const a = S.awards[V.step], n = S.awards.length, last = V.step === n - 1;
+  const noms = S.people.filter(p => S.cfg.allowSelf || p.id !== V.me);
+  const pick = V.picks[a.id];
+  const next = () => { clearTimeout(advT); if (last) V.stage = "review"; else V.step++; render(); };
+  return [
+    h("div", {class: "trail", role: "group", "aria-label": "Awards on this ballot"}, S.awards.map((x, i) =>
+      h("button", {type: "button", class: (i === V.step ? "on " : "") + (V.picks[x.id] ? "picked" : ""), "aria-label": "Award " + (i + 1) + ": " + label(x) + (V.picks[x.id] ? ", voted" : ", no vote yet"), "aria-current": i === V.step ? "step" : null,
+        onclick: () => { clearTimeout(advT); V.step = i; render(); }}, i + 1))),
+    h("div", null,
+      h("p", {class: "kicker"}, "Award " + (V.step + 1) + " of " + n + " · voting as " + nameOf(V.me)),
+      a.group ? h("p", {class: "group"}, a.group + "…") : null,
+      h("h2", {class: "award-name" + (a.name.length > 26 ? " long" : "")}, a.name),
+      a.blurb ? h("p", {class: "blurb"}, a.blurb) : null),
+    h("div", {class: "noms"}, noms.map(p => h("button", {class: "nom", type: "button", "aria-pressed": String(pick === p.id),
+      onclick: () => { V.picks = {...V.picks, [a.id]: p.id}; render(); clearTimeout(advT); const at = V.step; advT = setTimeout(() => { if (V.stage === "ballot" && V.step === at) next(); }, 380); }}, p.name))),
+    h("div", {class: "actions"},
+      h("button", {class: "btn", type: "button", onclick: () => { clearTimeout(advT); if (V.step > 0) V.step--; else { V.stage = "who"; V.me = null; V.picks = {}; } render(); }}, V.step > 0 ? "Back" : "Not you?"),
+      h("button", {class: "btn grow" + (pick ? " primary" : ""), type: "button", onclick: next}, pick ? (last ? "Review ballot" : "Next award") : "Skip this one"))
+  ];
+}
+function reviewStage(){
+  const count = S.awards.filter(a => V.picks[a.id]).length;
+  return [
+    h("div", null, h("p", {class: "kicker"}, "Voting as " + nameOf(V.me)), h("h2", {class: "award-name"}, "Check your ballot"),
+      h("p", {class: "blurb"}, "Tap any award to change it.")),
+    h("div", {class: "review"}, S.awards.map((a, i) => h("button", {type: "button", onclick: () => { V.step = i; V.stage = "ballot"; render(); }},
+      h("span", {class: "disc" + (V.picks[a.id] ? "" : " sealed"), "aria-hidden": "true"}, i + 1),
+      h("span", null, h("span", {class: "aw"}, label(a)), h("span", {class: "pk" + (V.picks[a.id] ? "" : " none")}, V.picks[a.id] ? nameOf(V.picks[a.id]) : "No vote"))))),
+    h("div", {class: "actions"}, h("button", {class: "btn primary grow", type: "button", disabled: UI.saving || !count, onclick: submitBallot}, UI.saving ? "Sealing…" : "Seal my ballot")),
+    count ? null : h("p", {class: "muted small"}, "Pick at least one award before sealing.")
+  ];
+}
+function doneStage(){
+  if (S.guest){
+    const link = ballotLink(), who = nameOf(V.me);
+    return [h("section", {class: "card ticket"},
+      h("div", {class: "stamp"}, "Sealed"), h("h2", null, "One more step, " + who),
+      h("p", {class: "muted"}, "Your ballot only counts once the host has it. Send it to them now. The link doesn't show your picks in plain text."),
+      h("div", {class: "actions"},
+        h("button", {class: "btn primary grow", type: "button", onclick: () => shareText("My awards ballot (" + who + "): " + link)}, "Send my ballot to the host"),
+        h("button", {class: "btn", type: "button", onclick: () => { V.editing = true; V.picks = {...((S.myBallot || {}).picks || V.picks)}; V.step = 0; V.stage = "ballot"; render(); }}, "Change my votes")),
+      h("label", {class: "fld", for: "ballot-link"}, "Or copy your ballot link", h("input", {type: "text", id: "ballot-link", readonly: true, value: link, onfocus: e => e.target.select()})))];
+  }
+  const kids = [h("div", {class: "stamp"}, "Sealed"), h("h2", null, "Thanks, " + nameOf(V.me)),
+    h("p", {class: "muted"}, S.isOwner ? "Your votes are in and hidden. Pass the phone to the next voter." : "Your votes are in. Winners appear on the Results page as the host announces them.")];
+  const acts = S.isOwner
+    ? [h("button", {class: "btn primary grow", type: "button", onclick: () => { V.me = null; V.picks = {}; V.step = 0; V.stage = "who"; V.editing = false; render(); }}, "Next voter")]
+    : [linkBtn("results", "See results", "primary"), h("button", {class: "btn", type: "button", onclick: () => { V.editing = true; V.picks = {...((S.myBallot || {}).picks || V.picks)}; V.step = 0; V.stage = "ballot"; render(); }}, "Change my votes")];
+  kids.push(h("div", {class: "actions"}, acts));
+  return [h("section", {class: "card ticket"}, kids)];
+}
+async function submitBallot(){
+  if (UI.saving || !db) return;
+  const valid = new Set(S.awards.map(a => a.id)), picks = {};
+  for (const [k, v] of Object.entries(V.picks)) if (valid.has(k) && v) picks[k] = v;
+  const id = S.isOwner ? "p_" + V.me : S.uid;
+  UI.saving = true; render();
+  try {
+    await write("votes/" + id, () => db.doc("votes/" + id).set({voter: V.me, picks, at: Date.now()}));
+    V.stage = "done"; V.editing = false;
+  } catch (e){
+    if (e && e.code === "invalid_argument" && !S.isOwner){ S.canWrite = false; toast("This device can't save votes. Vote on the host's phone instead."); }
+    else toast("Couldn't save your ballot. Check your connection and try again.");
+  }
+  UI.saving = false; render();
+}
+function syncMine(){
+  if (S.isOwner || !S.myBallot || V.editing) return;
+  if (V.stage === "who" || V.stage === "done"){ V.me = S.myBallot.voter; V.picks = {...(S.myBallot.picks || {})}; V.stage = "done"; }
+}
+
+/* ---------- results page ---------- */
+function winnerNames(r){ const ids = Array.isArray(r.winners) ? r.winners : []; return joinNames(ids.map((id, i) => (S.people.find(p => p.id === id) || {}).name || (Array.isArray(r.names) && r.names[i]) || "Someone")); }
+function resultLine(r){
+  const bits = [(r.top | 0) + " of " + plural(r.cast | 0, "vote")];
+  if (r.majority) bits.push("clear majority");
+  if (Array.isArray(r.winners) && r.winners.length > 1) bits.push("joint winners");
+  if (r.casting) bits.push("host's casting vote");
+  return bits.join(" · ");
+}
+function renderResults(){
+  const root = $("view-results");
+  if (S.noDb){ root.replaceChildren(panel("Sign in to see the results", "Open this page while signed in to Claude.")); return; }
+  if (!S.ready){ root.replaceChildren(h("p", {class: "loading"}, "Loading the results…")); return; }
+  const out = S.awards.filter(a => S.results[a.id]).length, now = Date.now();
+  root.replaceChildren(
+    h("div", null, h("h2", {class: "award-name"}, "The winners"),
+      h("p", {class: "blurb"}, !S.awards.length ? "No awards yet." : out ? out + " of " + S.awards.length + " announced." : "Nothing announced yet. Winners appear here the moment the host reveals them.")),
+    h("div", {class: "board"}, S.awards.map((a, i) => {
+      const r = S.results[a.id];
+      return h("article", {class: "res" + (r ? " out" : "") + (r && now - (UI.popAt[a.id] || 0) < 2500 ? " pop" : "")},
+        h("span", {class: "disc" + (r ? "" : " sealed"), "aria-hidden": "true"}, i + 1),
+        h("div", {class: "body"}, h("h3", null, label(a)),
+          r ? h("p", {class: "winner"}, winnerNames(r)) : null,
+          h("p", {class: "muted small"}, r ? resultLine(r) : (a.blurb ? a.blurb + " · sealed" : "Sealed"))));
+    })));
+}
+
+/* ---------- admin page ---------- */
+const A = {};
+function reconcile(box, items, make, update){
+  const have = new Map([...box.children].map(el => [el.dataset.key, el]));
+  let prev = null;
+  for (const it of items){
+    let el = have.get(it.id);
+    if (!el){ el = make(it); el.dataset.key = it.id; }
+    have.delete(it.id); el._it = it; update(el, it);
+    const want = prev ? prev.nextSibling : box.firstChild;
+    if (want !== el) box.insertBefore(el, want);
+    prev = el;
+  }
+  for (const el of have.values()) el.remove();
+}
+function setVal(inp, v){ if (document.activeElement !== inp && inp.value !== v) inp.value = v; }
+function saveCfg(patch){
+  const next = {title: S.cfg.title, open: S.cfg.open, allowSelf: S.cfg.allowSelf, code: S.cfg.code || "", eid: S.cfg.eid || "", ...patch};
+  return write("config/event", () => db.doc("config/event").set(next)).catch(saveErr);
+}
+async function addPeople(names){
+  let order = Math.max(0, ...S.people.map(p => p.order || 0)), added = 0;
+  const have = new Set(S.people.map(p => String(p.name).trim().toLowerCase()));
+  try {
+    for (const raw of names){
+      const name = raw.trim().slice(0, 40);
+      if (!name || have.has(name.toLowerCase())) continue;
+      have.add(name.toLowerCase());
+      await db.collection("people").doc().set({name, order: ++order}); added++;
+    }
+  } catch (_){ saveErr(); }
+  return added;
+}
+async function removePerson(id){
+  try {
+    await db.doc("people/" + id).delete();
+    for (const b of S.ballots.filter(b => b.voter === id)) await db.doc("votes/" + b.id).delete();
+  } catch (_){ saveErr(); }
+}
+async function clearBallot(id){
+  try { for (const b of S.ballots.filter(b => b.voter === id)) await db.doc("votes/" + b.id).delete(); toast("Ballot cleared for " + nameOf(id) + "."); } catch (_){ saveErr(); }
+}
+async function clearAll(){
+  try {
+    for (const b of [...S.ballots]) await db.doc("votes/" + b.id).delete();
+    for (const id of Object.keys(S.results)) await db.doc("results/" + id).delete();
+    toast("All ballots and results cleared.");
+  } catch (_){ saveErr(); }
+}
+function announce(a){
+  const ta = tally().byAward[a.id];
+  if (!ta || !ta.top){ toast("No votes for this award yet."); return; }
+  if (ta.leaders.length > 1){ UI.tie = a.id; render(); return; }
+  saveResult(a, ta, ta.leaders, false);
+}
+function saveResult(a, ta, winners, casting){
+  UI.tie = null;
+  const body = {winners, names: winners.map(nameOf), top: ta.top, cast: ta.cast, majority: ta.top > S.people.length / 2, casting, at: Date.now()};
+  write("results/" + a.id, () => db.doc("results/" + a.id).set(body)).catch(saveErr);
+}
+function buildAdmin(){
+  A.gate = h("div");
+  A.status = h("section", {class: "card status"});
+  A.ceremony = h("div", {class: "stack"});
+  A.turnout = h("div", {class: "rows"});
+  A.people = h("div", {class: "rows"});
+  A.peopleHint = h("p", {class: "muted small"});
+  A.awards = h("div", {class: "rows"});
+  A.title = h("input", {type: "text", id: "event-title", maxlength: "60", autocomplete: "off"});
+  A.title.addEventListener("change", () => { const v = A.title.value.trim(); if (!v){ A.title.value = S.cfg.title; return; } if (v !== S.cfg.title) saveCfg({title: v}); });
+  A.code = h("input", {type: "text", id: "host-code", inputmode: "numeric", maxlength: "8", autocomplete: "off", placeholder: "No code set"});
+  A.code.addEventListener("change", () => { const v = A.code.value.trim(); if (v !== (S.cfg.code || "")){ UI.unlocked = true; saveCfg({code: v}); toast(v ? "Host code set. You'll need it to open Admin." : "Host code removed."); } });
+  A.self = h("input", {type: "checkbox", id: "allow-self"});
+  A.self.addEventListener("change", () => saveCfg({allowSelf: A.self.checked}));
+
+  const addP = h("input", {type: "text", id: "add-person", placeholder: "Add a name", maxlength: "40", autocomplete: "off", "aria-label": "Name to add"});
+  const doAddP = async () => { const v = addP.value; if (!v.trim()) return; addP.value = ""; const n = await addPeople([v]); if (!n) toast("That name is already on the list."); addP.focus(); };
+  addP.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); doAddP(); } });
+  const bulk = h("textarea", {id: "bulk-people", placeholder: "One name per line", "aria-label": "Names, one per line"});
+  const addAName = h("input", {type: "text", id: "add-award-name", placeholder: "Award name", maxlength: "60", autocomplete: "off", "aria-label": "New award name"});
+  const addABlurb = h("input", {type: "text", id: "add-award-blurb", placeholder: "One line about it (optional)", maxlength: "120", autocomplete: "off", "aria-label": "New award description"});
+  const addAGroup = h("input", {type: "text", id: "add-award-group", placeholder: "Group, e.g. Most likely to (optional)", maxlength: "40", autocomplete: "off", "aria-label": "New award group"});
+  const doAddA = async () => {
+    const name = addAName.value.trim(); if (!name) return;
+    const order = Math.max(0, ...S.awards.map(a => a.order || 0)) + 1;
+    try { await db.collection("awards").doc().set({name: name.slice(0, 60), blurb: addABlurb.value.trim().slice(0, 120), group: addAGroup.value.trim().slice(0, 40), order}); addAName.value = ""; addABlurb.value = ""; } catch (_){ saveErr(); }
+  };
+  addAName.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); doAddA(); } });
+
+  A.joinField = h("input", {type: "text", id: "join-link", readonly: true, "aria-label": "Voting link", placeholder: "Add people first", onfocus: e => e.target.select()});
+  A.joinBtn = h("button", {class: "btn primary", type: "button", onclick: () => shareText("Vote in the " + (S.cfg.title || "awards") + ": " + joinLink())}, "Share the voting link");
+  A.importBox = h("textarea", {id: "import-ballots", placeholder: "Paste the ballot messages people sent you", "aria-label": "Ballot messages to import"});
+  const doImport = async () => { const r = await importBallots(A.importBox.value); if (!r.total){ toast("No ballot links found in that text."); return; } if (!r.bad) A.importBox.value = ""; toast(plural(r.added.length, "ballot") + " added" + (r.had ? ", " + r.had + " already in" : "") + (r.bad ? ", " + r.bad + " didn't match" : "") + "."); };
+  A.body = h("div", {class: "admin"},
+    A.status,
+    h("div", {class: "col"},
+      h("section", {class: "card"}, h("h2", null, "Ceremony"), h("p", {class: "muted"}, "Announce an award and the winner appears on everyone's Results page. Counts stay hidden unless you peek."), A.ceremony),
+      h("section", {class: "card"}, h("h2", null, "Ballots"), A.turnout)),
+    h("div", {class: "col"},
+      h("section", {class: "card"}, h("h2", null, "How people vote"),
+        h("ol", {class: "how"},
+          h("li", null, h("strong", null, "Pass this device around. "), "Open the Vote page. Each person taps their name, votes, and hands it on."),
+          h("li", null, h("strong", null, "Or everyone on their own phone. "), "Finish the names and awards first, then share the voting link. Each person votes and sends their ballot back to you. Tap each ballot link on this phone, in this same browser, or paste the messages in below.")),
+        h("div", {class: "stack"}, A.joinField, A.joinBtn),
+        h("details", null, h("summary", null, "Import ballots"), h("div", {class: "stack"}, A.importBox, h("button", {class: "btn", type: "button", onclick: doImport}, "Import ballots"))),
+        h("p", {class: "muted small"}, "Votes and results live on this device only. Don't use Private Browsing or clear website data until the awards are done. If you change names or awards after sharing, share the link again.")),
+      h("section", {class: "card"}, h("h2", null, "People"), A.peopleHint, A.people,
+        h("div", {class: "row"}, addP, h("button", {class: "btn", type: "button", onclick: doAddP}, "Add")),
+        h("details", null, h("summary", null, "Paste a whole list"), h("div", {class: "stack"}, bulk,
+          h("button", {class: "btn", type: "button", onclick: async () => { const n = await addPeople(bulk.value.split(/[\n,]+/)); if (n){ bulk.value = ""; toast("Added " + plural(n, "name") + "."); } else toast("No new names to add."); }}, "Add these names")))),
+      h("section", {class: "card"}, h("h2", null, "Awards"), A.awards,
+        h("div", {class: "stack"}, addAName, addABlurb, addAGroup, h("button", {class: "btn", type: "button", onclick: doAddA}, "Add award"))),
+      h("section", {class: "card"}, h("h2", null, "Options"),
+        h("label", {class: "fld", for: "event-title"}, "Event name", A.title),
+        h("label", {class: "chk", for: "allow-self"}, A.self, "People can vote for themselves"),
+        h("label", {class: "fld", for: "host-code"}, "Host code for the Admin page (optional)", A.code),
+        h("p", {class: "muted small"}, "Stops voters opening Admin while the phone goes round. It's a light lock, not real security."),
+        h("div", {class: "actions"}, armed(h("button", {class: "btn", type: "button"}, "Clear all ballots and results"), clearAll)))));
+  $("view-admin").replaceChildren(A.gate, A.body);
+  A.built = true;
+}
+function personRow(p){
+  const inp = h("input", {type: "text", id: "person-name-" + p.id, maxlength: "40", autocomplete: "off", "aria-label": "Name"});
+  const el = h("div", {class: "row"}, inp);
+  inp.addEventListener("change", () => { const v = inp.value.trim(); if (!v){ inp.value = el._it.name; return; } if (v !== el._it.name) write("people/" + p.id, () => db.doc("people/" + p.id).update({name: v})).catch(saveErr); });
+  el.append(armed(h("button", {class: "btn slim", type: "button"}, "Remove"), () => removePerson(p.id)));
+  return el;
+}
+function awardRow(a){
+  const nm = h("input", {type: "text", id: "award-name-" + a.id, maxlength: "60", autocomplete: "off", "aria-label": "Award name"});
+  const bl = h("input", {type: "text", id: "award-blurb-" + a.id, maxlength: "120", autocomplete: "off", placeholder: "One line about it", "aria-label": "Award description"});
+  const gr = h("input", {type: "text", id: "award-group-" + a.id, maxlength: "40", autocomplete: "off", placeholder: "Group, e.g. Most likely to (optional)", "aria-label": "Award group"});
+  const el = h("div", {class: "arow"}, h("div", {class: "fields"}, nm, bl, gr));
+  gr.addEventListener("change", () => { const v = gr.value.trim(); if (v !== (el._it.group || "")) write("awards/" + a.id, () => db.doc("awards/" + a.id).update({group: v})).catch(saveErr); });
+  nm.addEventListener("change", () => { const v = nm.value.trim(); if (!v){ nm.value = el._it.name; return; } if (v !== el._it.name) write("awards/" + a.id, () => db.doc("awards/" + a.id).update({name: v})).catch(saveErr); });
+  bl.addEventListener("change", () => { const v = bl.value.trim(); if (v !== (el._it.blurb || "")) write("awards/" + a.id, () => db.doc("awards/" + a.id).update({blurb: v})).catch(saveErr); });
+  el.append(armed(h("button", {class: "btn slim", type: "button"}, "Remove"), async () => { try { await db.doc("awards/" + a.id).delete(); await db.doc("results/" + a.id).delete(); } catch (_){ saveErr(); } }));
+  return el;
+}
+function renderAdmin(){
+  if (!A.built) buildAdmin();
+  const locked = S.ready && !!S.cfg.code && !UI.unlocked;
+  const blocked = S.noDb || !S.ready || !S.isOwner || locked;
+  A.body.hidden = blocked;
+  if (locked){
+    A.body.hidden = true;
+    if (!A.gate.querySelector("#unlock-code")){
+      const inp = h("input", {type: "text", id: "unlock-code", inputmode: "numeric", maxlength: "8", autocomplete: "off", "aria-label": "Host code", style: "-webkit-text-security:disc"});
+      const tryIt = () => { if (inp.value.trim() === S.cfg.code){ UI.unlocked = true; render(); } else { inp.value = ""; toast("That's not the host code."); } };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); tryIt(); } });
+      A.gate.replaceChildren(h("section", {class: "card"}, h("h2", null, "Host only"), h("p", {class: "muted"}, "Enter the host code to open Admin."), h("div", {class: "row"}, inp, h("button", {class: "btn primary", type: "button", onclick: tryIt}, "Unlock"))));
+    }
+    return;
+  }
+  A.gate.replaceChildren(...(!blocked ? [] : [S.noDb ? panel("Sign in to open Admin", "Open this page while signed in to Claude.")
+    : !S.ready ? h("p", {class: "loading"}, "Loading…")
+    : panel("Admin is for the host", "Only the person who owns this page can set up the awards and announce winners.", linkBtn("vote", "Go to Vote", "primary"))]));
+  if (blocked) return;
+  const t = tally(), n = S.people.length, inCount = t.voters.size;
+
+  A.status.replaceChildren(
+    h("div", null, h("div", {class: "big"}, inCount + " / " + n), h("p", {class: "muted small"}, "ballots in")),
+    h("div", {class: "mid"},
+      h("div", {class: "meter", role: "img", "aria-label": inCount + " of " + n + " ballots in"}, h("span", {style: "width:" + (n ? Math.round(100 * inCount / n) : 0) + "%"})),
+      h("p", {class: "small muted"}, n ? (inCount >= n ? "Everyone has voted. Close voting and start announcing." : "Still waiting on " + joinNames(S.people.filter(p => !t.voters.has(p.id)).map(p => p.name)) + ".") : "Add the people on the trip to get started.")),
+    h("span", {class: "pill" + (S.cfg.open ? " live" : "")}, S.cfg.open ? "Voting open" : "Voting closed"),
+    h("button", {class: "btn", type: "button", onclick: () => saveCfg({open: !S.cfg.open})}, S.cfg.open ? "Close voting" : "Reopen voting"));
+
+  A.ceremony.replaceChildren(...(S.awards.length ? S.awards.map((a, i) => {
+    const r = S.results[a.id], ta = t.byAward[a.id], peek = UI.peek.has(a.id);
+    const row = h("div", {class: "cer"},
+      h("div", {class: "hd"}, h("span", {class: "disc" + (r ? "" : " sealed"), "aria-hidden": "true"}, i + 1),
+        h("div", {class: "tx"}, h("h3", null, label(a)), h("p", {class: "muted small"}, r ? "Winner: " + winnerNames(r) + " · " + resultLine(r) : plural(ta.cast, "vote") + " in")),
+        h("span", {class: "pill" + (r ? " live" : "")}, r ? "Announced" : "Sealed")),
+      h("div", {class: "actions"},
+        r ? h("button", {class: "btn slim", type: "button", onclick: () => write("results/" + a.id, () => db.doc("results/" + a.id).delete()).catch(saveErr)}, "Hide again")
+          : h("button", {class: "btn slim primary", type: "button", disabled: !ta.top, onclick: () => announce(a)}, "Announce winner"),
+        h("button", {class: "btn slim quiet", type: "button", "aria-expanded": String(peek), onclick: () => { peek ? UI.peek.delete(a.id) : UI.peek.add(a.id); render(); }}, peek ? "Hide the count" : "Peek at the count")));
+    if (UI.tie === a.id && !r && ta.leaders.length > 1) row.append(h("div", {class: "tie"},
+      h("p", null, h("strong", null, "It's a tie. "), joinNames(ta.leaders.map(nameOf)) + " have " + plural(ta.top, "vote") + " each."),
+      h("div", {class: "actions"},
+        h("button", {class: "btn slim", type: "button", onclick: () => saveResult(a, ta, ta.leaders, false)}, "Announce joint winners"),
+        ta.leaders.map(id => h("button", {class: "btn slim", type: "button", onclick: () => saveResult(a, ta, [id], true)}, "Casting vote: " + nameOf(id))),
+        h("button", {class: "btn slim quiet", type: "button", onclick: () => { UI.tie = null; render(); }}, "Cancel"))));
+    if (peek){
+      const rows = [...ta.counts].sort((x, y) => y[1] - x[1]);
+      row.append(rows.length ? h("div", {class: "bars"}, rows.map(([id, c]) => h("div", {class: "bar"}, h("span", null, nameOf(id)), h("span", null, h("i", {style: "width:" + Math.round(100 * c / ta.top) + "%"})), h("b", null, c))))
+        : h("p", {class: "muted small"}, "No votes yet."));
+    }
+    return row;
+  }) : [h("p", {class: "muted"}, "No awards yet. Add some under Awards.")]));
+
+  A.turnout.replaceChildren(...(n ? S.people.map(p => {
+    const v = t.voters.has(p.id);
+    return h("div", {class: "row"}, h("span", {class: "nm"}, p.name), h("span", {class: "pill" + (v ? " live" : "")}, v ? "Voted" : "Waiting"),
+      v ? armed(h("button", {class: "btn slim", type: "button"}, "Clear ballot"), () => clearBallot(p.id)) : null);
+  }) : [h("p", {class: "muted"}, "Nobody on the list yet.")]));
+
+  A.peopleHint.textContent = n ? plural(n, "person").replace("persons", "people") + " on the trip. With " + n + ", " + (Math.floor(n / 2) + 1) + " votes is a clear majority; otherwise the most votes wins." : "Add everyone on the trip. Paste a list to do it in one go.";
+  reconcile(A.people, S.people, personRow, (el, p) => setVal(el.querySelector("input"), p.name));
+  reconcile(A.awards, S.awards, awardRow, (el, a) => { const [nm, bl, gr] = el.querySelectorAll("input"); setVal(nm, a.name); setVal(bl, a.blurb || ""); setVal(gr, a.group || ""); });
+  A.joinField.value = S.people.length ? joinLink() : ""; A.joinBtn.disabled = !S.people.length;
+  setVal(A.title, S.cfg.title || "");
+  setVal(A.code, S.cfg.code || "");
+  if (document.activeElement !== A.self) A.self.checked = !!S.cfg.allowSelf;
+}
+
+/* ---------- data ---------- */
+let slowT;
+function mark(k, snap){
+  S.got[k] = 1; if (!snap.metadata || !snap.metadata.fromCache) S.fresh[k] = 1;
+  const keys = ["cfg", "people", "awards", "results"];
+  if (keys.every(x => S.got[x])) S.ready = true;
+  if (keys.every(x => S.fresh[x])) clearTimeout(slowT);
+}
+function subscribe(){
+  const fail = () => { S.dead = true; clearTimeout(slowT); S.ready = S.ready || false; notice("Lost the connection to the ballot box. Close and reopen the page to try again."); render(); };
+  slowT = setTimeout(() => notice(S.ready ? "Still connecting. What you see may be out of date." : "Can't reach the ballot box yet. Check your connection."), 10000);
+  const list = s => s.docs.map(d => ({id: d.id, ...d.data()})).filter(x => typeof x.name === "string" && x.name).sort(byOrder);
+  db.doc("config/event").onSnapshot(s => { S.cfg = {...DEFAULTS, ...(s.exists ? s.data() : {})}; mark("cfg", s); render(); }, fail);
+  db.collection("people").onSnapshot(s => { S.people = list(s); mark("people", s); render(); }, fail);
+  db.collection("awards").onSnapshot(s => { S.awards = list(s); mark("awards", s); render(); }, fail);
+  db.collection("results").onSnapshot(s => {
+    const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); });
+    if (UI.seen){
+      for (const id of Object.keys(m)) if (!UI.seen.has(id)){
+        UI.popAt[id] = Date.now();
+        const a = S.awards.find(x => x.id === id);
+        if (a && V.route !== "admin") toast("Announced: " + label(a));
+      }
+    }
+    UI.seen = new Set(Object.keys(m)); S.results = m; mark("results", s); render();
+  }, fail);
+  if (S.isOwner) db.collection("votes").onSnapshot(s => { S.ballots = s.docs.map(d => ({id: d.id, ...d.data()})); render(); }, fail);
+  else if (S.uid) db.doc("votes/" + S.uid).onSnapshot(s => { S.myBallot = s.exists ? s.data() : null; syncMine(); render(); }, () => {});
+}
+const STORE_KEY = "ski-trip-awards-v1";
+const SEED = [["a9", "Best dressed", "Sharpest kit on the mountain", "", 1, 2], ["a10", "Best surprise of the trip", "Nobody saw them coming", "", 2, 2], ["a3", "Most improved", "Biggest leap from the first day to the last run", "", 3, 1], ["a11", "Best skier", "Smoothest on two planks", "", 4, 2], ["a12", "Best snowboarder", "Smoothest on one", "", 5, 2], ["a13", "Best content", "Best photos and videos of the trip", "", 6, 2], ["a1", "Tornado in the calm", "Brings the chaos when all is quiet", "", 7, 1], ["a2", "Calm in the storm", "Keeps a cool head when it all kicks off", "", 8, 1], ["a4", "Funnest to ski with", "The one you want on your chairlift", "", 9, 1], ["a5", "Vibes of the group", "Keeps the mood up on and off the slopes", "", 10, 1], ["a6", "Best wipeout", "The most spectacular fall of the trip", "", 11, 1], ["a7", "Dare Devil", "No fear for their life on the slopes", "", 12, 1], ["a8", "Apr\u00e8s-ski champion", "First to the bar, last to leave", "", 13, 1], ["a14", "Eat snow", "", "Most likely to", 14, 2], ["a15", "Be last down the slope", "", "Most likely to", 15, 2], ["a16", "Have no idea how to read the ski map", "", "Most likely to", 16, 2], ["a17", "Steal everyone's content for their Instagram dump", "", "Most likely to", 17, 2], ["a18", "Fall getting off the chairlift", "", "Most likely to", 18, 2], ["a19", "Say \"I'm right behind you\" and not show up for 20 minutes", "", "Most likely to", 19, 2], ["a20", "Hard brake in front of someone and cause a fall", "", "Most likely to", 20, 2], ["a21", "Crash into a ski school kid", "", "Most likely to", 21, 2], ["a22", "Soft life skier", "Here for the vibes", "", 13.1, 3], ["a23", "DJ of the trip", "", "", 13.2, 3], ["a24", "Dancer of the trip", "Always shaking a leg", "", 13.3, 3], ["a25", "Alcoholic of the trip", "", "", 13.4, 3], ["a26", "Gordon Ramsay", "aka Worst diet", "", 13.5, 3], ["a27", "Yapper of the trip", "Talking machine", "", 13.6, 3], ["a28", "Best snow eater", "", "", 13.7, 4], ["a29", "Drip Queen / King", "", "", 13.8, 4], ["a30", "Content Queen / King", "", "", 13.9, 4], ["a31", "Greediest luncher of the trip", "", "", 13.95, 5]];
+const SEED_MAP = Object.fromEntries(SEED.map(x => [x[0], x]));
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const dec = t => { try { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return JSON.parse(decodeURIComponent(escape(atob(t)))); } catch (_){ return null; } };
+const base = () => location.href.split("#")[0];
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function localDb(){
+  let mem = {}, fresh = false, role = null, seeded = 0;
+  const load = () => { try { const raw = localStorage.getItem(STORE_KEY); if (raw == null) fresh = true; else mem = JSON.parse(raw) || {}; } catch (_){ S.noSave = true; fresh = true; } };
+  load();
+  try { role = localStorage.getItem(STORE_KEY + ":role"); seeded = +localStorage.getItem(STORE_KEY + ":seed") || 0; } catch (_){}
+  const subs = new Set();
+  const fire = () => subs.forEach(f => { try { f(); } catch (_){} });
+  const persist = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(mem)); localStorage.setItem(STORE_KEY + ":role", role); localStorage.setItem(STORE_KEY + ":seed", "5"); } catch (_){ S.noSave = true; } };
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(mem)); } catch (_){ S.noSave = true; } fire(); };
+  const has = p => Object.prototype.hasOwnProperty.call(mem, p);
+
+  // A voting link from the host turns a new phone into a guest ballot.
+  const jm = /^#join=([A-Za-z0-9_-]+)/.exec(location.hash || ""), join = jm ? dec(jm[1]) : null;
+  if (join && join.e && Array.isArray(join.p) && Array.isArray(join.a)){
+    if (fresh || role === "guest"){
+      const keep = role === "guest" && mem["config/event"] && mem["config/event"].eid === join.e ? mem["votes/guest"] : null;
+      mem = {"config/event": {title: join.t || DEFAULTS.title, open: true, allowSelf: !!join.s, eid: join.e}};
+      join.p.forEach((r, n) => { mem["people/" + r[0]] = {name: String(r[1]), order: n + 1}; });
+      join.a.forEach(r => { const sd = SEED_MAP[r[0]] || []; mem["awards/" + r[0]] = {name: String(r[2] ?? sd[1] ?? "Award"), blurb: String(r[3] ?? sd[2] ?? ""), group: String(r[4] ?? sd[3] ?? ""), order: +r[1] || 0}; });
+      if (keep) mem["votes/guest"] = keep;
+      role = "guest"; fresh = false; persist();
+    } else S.flash = "This phone is the host, so the voting link does nothing here. Send it to the others.";
+  }
+  if (role !== "guest"){
+    if (!fresh && seeded < 1) seeded = 1;
+    if (fresh) mem["config/event"] = {...DEFAULTS};
+    if (fresh || seeded < 5){
+      for (const [id, name, blurb, group, order, v] of SEED){
+        const p = "awards/" + id;
+        if (fresh || (!has(p) && v > seeded)) mem[p] = {name, blurb, group, order};
+        else if (has(p)) mem[p] = {...mem[p], order};
+      }
+      if (!fresh && has("awards/a7") && mem["awards/a7"].name === "Biggest send") mem["awards/a7"] = {...mem["awards/a7"], name: "Dare Devil", blurb: "No fear for their life on the slopes"};
+    }
+    if (!mem["config/event"]) mem["config/event"] = {...DEFAULTS};
+    if (!mem["config/event"].eid) mem["config/event"] = {...mem["config/event"], eid: newId()};
+    role = "host"; persist();
+  }
+  const snapDoc = p => ({id: p.split("/").pop(), exists: has(p), data: () => mem[p], metadata: {fromCache: false}});
+  const snapCol = c => { const pre = c + "/"; const docs = Object.keys(mem).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes("/")).sort().map(snapDoc); return {docs, size: docs.length, empty: !docs.length, metadata: {fromCache: false}}; };
+  const watch = make => cb => { const f = () => cb(make()); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); };
+  const doc = p => ({id: p.split("/").pop(), path: p,
+    get: async () => snapDoc(p),
+    set: async d => { mem[p] = JSON.parse(JSON.stringify(d)); save(); },
+    update: async d => { if (!has(p)) throw {code: "invalid_argument"}; mem[p] = {...mem[p], ...JSON.parse(JSON.stringify(d))}; save(); },
+    delete: async () => { delete mem[p]; save(); },
+    onSnapshot: watch(() => snapDoc(p))});
+  addEventListener("storage", e => { if (e.key === STORE_KEY){ mem = {}; load(); fire(); } });
+  return {role, doc, collection: c => ({path: c, doc: id => doc(c + "/" + (id || ("x" + newId()))), onSnapshot: watch(() => snapCol(c))})};
+}
+async function shareText(text){
+  try { if (navigator.share){ await navigator.share({text}); return; } } catch (e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your chat."); } catch (_){ toast("Couldn't copy it for you. Press and hold the link to copy."); }
+}
+function joinLink(){
+  const a = S.awards.map(x => { const sd = SEED_MAP[x.id]; return sd && sd[1] === x.name && (sd[2] || "") === (x.blurb || "") && (sd[3] || "") === (x.group || "") ? [x.id, x.order] : [x.id, x.order, x.name, x.blurb || "", x.group || ""]; });
+  return base() + "#join=" + enc({e: S.cfg.eid, t: S.cfg.title, s: S.cfg.allowSelf ? 1 : 0, p: S.people.map(p => [p.id, p.name]), a});
+}
+function ballotLink(){
+  const b = S.myBallot || {voter: V.me, picks: V.picks, at: Date.now()};
+  return base() + "#ballot=" + enc({e: S.cfg.eid, v: b.voter, p: b.picks || {}, at: b.at || Date.now()});
+}
+async function importBallots(text){
+  const codes = [...String(text).matchAll(/ballot=([A-Za-z0-9_-]+)/g)].map(m => m[1]);
+  const out = {total: codes.length, added: [], had: 0, bad: 0};
+  for (const c of codes){
+    const b = dec(c);
+    if (!b || b.e !== S.cfg.eid || !b.p || typeof b.p !== "object" || !S.people.some(p => p.id === b.v)){ out.bad++; continue; }
+    const cur = S.ballots.find(x => x.id === "p_" + b.v);
+    if (cur && (cur.at || 0) >= (b.at || 0)){ out.had++; continue; }
+    try { await db.doc("votes/p_" + b.v).set({voter: b.v, picks: b.p, at: b.at || Date.now()}); out.added.push(nameOf(b.v)); } catch (_){ out.bad++; }
+  }
+  return out;
+}
+async function handleBallotHash(){
+  const m = /^#ballot=([A-Za-z0-9_-]+)/.exec(location.hash || ""); if (!m) return;
+  try { history.replaceState(null, "", base() + "#vote"); } catch (_){}
+  if (S.guest){ notice("Ballot links only count on the host's phone. Send the link to the host instead of opening it."); return; }
+  const r = await importBallots("ballot=" + m[1]);
+  if (r.added.length) toast("Ballot received from " + r.added[0] + ".");
+  else if (r.had) toast("Already had that ballot.");
+  else notice("That ballot doesn't match the awards set up in this browser. Open it in the browser you set the awards up in, or paste the message into Admin under Import ballots.");
+}
+function connect(){
+  db = localDb(); S.guest = db.role === "guest"; S.isOwner = !S.guest; S.canWrite = true; S.uid = S.guest ? "guest" : "local";
+  subscribe(); render();
+  if (S.noSave) notice("This browser is blocking storage, so votes will be lost if the page closes. Turn off Private Browsing and reload.");
+  else if (S.flash) notice(S.flash);
+  if (/^#join=/.test(location.hash || "")){ try { history.replaceState(null, "", base() + "#vote"); } catch (_){} }
+  setTimeout(handleBallotHash, 80);
+}
+function start(d){
+  if (d && d.V && typeof d.V === "object") V = {...V, ...d.V};
+  if (location.hash) V.route = routeFromHash();
+  render(); connect();
+}
+try { window.claude?.hot?.snapshot(() => ({V: {...V}})); } catch (_){}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
