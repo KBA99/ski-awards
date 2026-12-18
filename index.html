@@ -174,7 +174,7 @@ function h(tag, attrs, ...kids){
 }
 
 const DEFAULTS = {title: "Ski trip awards", open: true, allowSelf: false};
-const S = {ready: false, noDb: false, isOwner: false, canWrite: null, uid: null, cfg: {...DEFAULTS},
+const S = {ready: false, noDb: false, live: false, isOwner: false, canWrite: null, uid: null, cfg: {...DEFAULTS},
   people: [], awards: [], results: {}, ballots: [], myBallot: null, got: {}, fresh: {}};
 let V = {route: "vote", stage: "who", me: null, picks: {}, step: 0, editing: false};
 const UI = {peek: new Set(), tie: null, seen: null, popAt: {}, saving: false};
@@ -239,7 +239,7 @@ for (const r of ["vote", "results", "admin"]) $("tab-" + r).addEventListener("cl
 function render(){
   $("site-title").textContent = S.cfg.title || DEFAULTS.title;
   $("tab-admin").hidden = !S.isOwner;
-  if (S.guest){ $("tab-results").hidden = true; V.route = "vote"; }
+  if (S.guest && !S.live){ $("tab-results").hidden = true; V.route = "vote"; }
   for (const r of ["vote", "results", "admin"]){
     const on = V.route === r;
     $("view-" + r).hidden = !on;
@@ -323,7 +323,7 @@ function reviewStage(){
   ];
 }
 function doneStage(){
-  if (S.guest){
+  if (S.guest && !S.live){
     const link = ballotLink(), who = nameOf(V.me);
     return [h("section", {class: "card ticket"},
       h("div", {class: "stamp"}, "Sealed"), h("h2", null, "One more step, " + who),
@@ -490,10 +490,11 @@ function buildAdmin(){
       h("section", {class: "card"}, h("h2", null, "How people vote"),
         h("ol", {class: "how"},
           h("li", null, h("strong", null, "Pass this device around. "), "Open the Vote page. Each person taps their name, votes, and hands it on."),
-          h("li", null, h("strong", null, "Or everyone on their own phone. "), "Finish the names and awards first, then share the voting link. Each person votes and sends their ballot back to you. Tap each ballot link on this phone, in this same browser, or paste the messages in below.")),
+          S.live ? h("li", null, h("strong", null, "Or everyone on their own phone. "), "Share the voting link. Each person taps their name and votes, and their ballot arrives here by itself.")
+            : h("li", null, h("strong", null, "Or everyone on their own phone. "), "Finish the names and awards first, then share the voting link. Each person votes and sends their ballot back to you. Tap each ballot link on this phone, in this same browser, or paste the messages in below.")),
         h("div", {class: "stack"}, A.joinField, A.joinBtn),
         h("details", null, h("summary", null, "Import ballots"), h("div", {class: "stack"}, A.importBox, h("button", {class: "btn", type: "button", onclick: doImport}, "Import ballots"))),
-        h("p", {class: "muted small"}, "Votes and results live on this device only. Don't use Private Browsing or clear website data until the awards are done. If you change names or awards after sharing, share the link again.")),
+        h("p", {class: "muted small"}, S.live ? "Votes and results are saved on the server, and changes show on everyone's phone straight away." : "Votes and results live on this device only. Don't use Private Browsing or clear website data until the awards are done. If you change names or awards after sharing, share the link again.")),
       h("section", {class: "card"}, h("h2", null, "People"), A.peopleHint, A.people,
         h("div", {class: "row"}, addP, h("button", {class: "btn", type: "button", onclick: doAddP}, "Add")),
         h("details", null, h("summary", null, "Paste a whole list"), h("div", {class: "stack"}, bulk,
@@ -683,11 +684,53 @@ function localDb(){
   addEventListener("storage", e => { if (e.key === STORE_KEY){ mem = {}; load(); fire(); } });
   return {role, doc, collection: c => ({path: c, doc: id => doc(c + "/" + (id || ("x" + newId()))), onSnapshot: watch(() => snapCol(c))})};
 }
+// Served by server.js: one shared store for every phone, pushed live over server-sent events.
+function remoteDb(host, key, uid){
+  let mem = {}, loaded = false;
+  const subs = new Set();
+  const fire = () => subs.forEach(f => { try { f(); } catch (_){} });
+  const has = p => Object.prototype.hasOwnProperty.call(mem, p);
+  const es = new EventSource("api/events?" + new URLSearchParams(host ? {key} : {uid}));
+  es.onmessage = e => {
+    try { mem = JSON.parse(e.data).docs || {}; } catch (_){ return; }
+    notice("");
+    if (!loaded){ loaded = true; if (host && !has("config/event")) seed(); }
+    fire();
+  };
+  es.onerror = () => notice("Lost the connection to the ballot box. Trying again…");
+  const send = async ops => {
+    const r = await fetch("api/write", {method: "POST", headers: {"Content-Type": "application/json", "X-Host-Key": host ? key : "", "X-Uid": uid}, body: JSON.stringify({ops})});
+    if (!r.ok){ const b = await r.json().catch(() => ({})); throw {code: b.code || "unavailable"}; }
+    for (const o of ops){ if (o.op === "delete") delete mem[o.path]; else mem[o.path] = o.op === "set" ? o.data : {...mem[o.path], ...o.data}; }
+    fire();
+  };
+  const seed = () => send([{op: "set", path: "config/event", data: {...DEFAULTS, eid: newId()}},
+    ...SEED.map(([id, name, blurb, group, order]) => ({op: "set", path: "awards/" + id, data: {name, blurb, group, order}}))]).catch(() => {});
+  const snapDoc = p => ({id: p.split("/").pop(), exists: has(p), data: () => mem[p], metadata: {fromCache: false}});
+  const snapCol = c => { const pre = c + "/"; const docs = Object.keys(mem).filter(k => k.startsWith(pre)).sort().map(snapDoc); return {docs, size: docs.length, empty: !docs.length, metadata: {fromCache: false}}; };
+  const watch = make => cb => { const f = () => cb(make()); subs.add(f); if (loaded) setTimeout(f, 0); return () => subs.delete(f); };
+  const doc = p => ({id: p.split("/").pop(), path: p,
+    get: async () => snapDoc(p),
+    set: d => send([{op: "set", path: p, data: JSON.parse(JSON.stringify(d))}]),
+    update: d => send([{op: "update", path: p, data: JSON.parse(JSON.stringify(d))}]),
+    delete: () => send([{op: "delete", path: p}]),
+    onSnapshot: watch(() => snapDoc(p))});
+  return {role: host ? "host" : "guest", doc, collection: c => ({path: c, doc: id => doc(c + "/" + (id || ("x" + newId()))), onSnapshot: watch(() => snapCol(c))})};
+}
+async function findServer(key){
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch("api/hello", {cache: "no-store", headers: {"X-Host-Key": key}, signal: ctl.signal});
+    const b = r.ok ? await r.json() : null;
+    return b && b.ok ? b : null;
+  } catch (_){ return null; }
+}
 async function shareText(text){
   try { if (navigator.share){ await navigator.share({text}); return; } } catch (e){ if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your chat."); } catch (_){ toast("Couldn't copy it for you. Press and hold the link to copy."); }
 }
 function joinLink(){
+  if (S.live) return base();
   const a = S.awards.map(x => { const sd = SEED_MAP[x.id]; return sd && sd[1] === x.name && (sd[2] || "") === (x.blurb || "") && (sd[3] || "") === (x.group || "") ? [x.id, x.order] : [x.id, x.order, x.name, x.blurb || "", x.group || ""]; });
   return base() + "#join=" + enc({e: S.cfg.eid, t: S.cfg.title, s: S.cfg.allowSelf ? 1 : 0, p: S.people.map(p => [p.id, p.name]), a});
 }
@@ -716,7 +759,20 @@ async function handleBallotHash(){
   else if (r.had) toast("Already had that ballot.");
   else notice("That ballot doesn't match the awards set up in this browser. Open it in the browser you set the awards up in, or paste the message into Admin under Import ballots.");
 }
-function connect(){
+async function connect(){
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(STORE_KEY + ":" + k) || ""; localStorage.setItem(STORE_KEY + ":" + k, v); } catch (_){ return ""; } };
+  const hm = /^#host=([A-Za-z0-9_-]+)/.exec(location.hash || "");
+  if (hm){ ls("hostKey", hm[1]); try { history.replaceState(null, "", base() + "#admin"); } catch (_){} V.route = "admin"; }
+  const server = await findServer(ls("hostKey"));
+  if (server){
+    let uid = ls("uid"); if (!/^g_/.test(uid)){ uid = "g_" + newId() + newId(); ls("uid", uid); }
+    if (hm && !server.host) S.flash = "That host link didn't work. Check you copied all of it.";
+    db = remoteDb(server.host, ls("hostKey"), uid); S.live = true; A.built = false;
+    S.guest = !server.host; S.isOwner = server.host; S.canWrite = true; S.uid = server.host ? "local" : uid;
+    subscribe(); render();
+    if (S.flash) notice(S.flash);
+    return;
+  }
   db = localDb(); S.guest = db.role === "guest"; S.isOwner = !S.guest; S.canWrite = true; S.uid = S.guest ? "guest" : "local";
   subscribe(); render();
   if (S.noSave) notice("This browser is blocking storage, so votes will be lost if the page closes. Turn off Private Browsing and reload.");
