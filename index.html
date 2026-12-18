@@ -376,6 +376,20 @@ async function submitBallot(){
   }
   UI.saving = false; render();
 }
+// Awards with the same name (e.g. one typed in by hand and one built in) are merged on the host,
+// keeping the copy that already has an announced winner or the most votes.
+function dedupeAwards(){
+  if (UI.deduped || !S.isOwner || !S.ready) return; UI.deduped = true;
+  const norm = a => (a.group + " " + a.name).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const score = a => (S.results[a.id] ? 1000 : 0) + S.ballots.filter(b => b.picks && b.picks[a.id]).length + (SEED_MAP[a.id] ? 0.5 : 0);
+  const seen = new Map();
+  for (const a of S.awards){ const k = norm(a); seen.set(k, [...(seen.get(k) || []), a]); }
+  for (const dupes of seen.values()){
+    if (dupes.length < 2) continue;
+    dupes.sort((x, y) => score(y) - score(x));
+    for (const a of dupes.slice(1)) write("awards/" + a.id, () => db.doc("awards/" + a.id).delete()).catch(() => {});
+  }
+}
 function syncMine(){
   if (S.isOwner || !S.myBallot || V.editing) return;
   if (V.stage === "who" || V.stage === "done"){ V.me = S.myBallot.voter; V.picks = {...(S.myBallot.picks || {})}; V.stage = "done"; }
@@ -643,7 +657,7 @@ function subscribe(){
     }
     UI.seen = new Set(Object.keys(m)); S.results = m; mark("results", s); render();
   }, fail);
-  if (S.isOwner) db.collection("votes").onSnapshot(s => { S.ballots = s.docs.map(d => ({id: d.id, ...d.data()})); render(); }, fail);
+  if (S.isOwner) db.collection("votes").onSnapshot(s => { S.ballots = s.docs.map(d => ({id: d.id, ...d.data()})); dedupeAwards(); render(); }, fail);
   else if (S.uid) db.doc("votes/" + S.uid).onSnapshot(s => { S.myBallot = s.exists ? s.data() : null; syncMine(); render(); }, () => {});
   if (S.isOwner && S.live) db.collection("drafts").onSnapshot(s => { S.drafts = s.docs.map(d => d.data()); render(); }, () => {});
   if (!S.isOwner && S.live) db.doc("drafts/" + S.uid).onSnapshot(s => { S.myDraft = s.exists ? s.data() : null; if (S.ready) restoreDraft(); render(); }, () => {});
