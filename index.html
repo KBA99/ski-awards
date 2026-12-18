@@ -175,7 +175,7 @@ function h(tag, attrs, ...kids){
 
 const DEFAULTS = {title: "Ski trip awards", open: true, allowSelf: false};
 const S = {ready: false, noDb: false, live: false, isOwner: false, canWrite: null, uid: null, cfg: {...DEFAULTS},
-  people: [], awards: [], results: {}, ballots: [], myBallot: null, got: {}, fresh: {}};
+  people: [], awards: [], results: {}, ballots: [], myBallot: null, drafts: [], myDraft: null, got: {}, fresh: {}};
 let V = {route: "vote", stage: "who", me: null, picks: {}, step: 0, editing: false};
 const UI = {peek: new Set(), tie: null, seen: null, popAt: {}, saving: false};
 let db = null, user = null;
@@ -246,6 +246,26 @@ function render(){
     if (on) $("tab-" + r).setAttribute("aria-current", "page"); else $("tab-" + r).removeAttribute("aria-current");
   }
   if (V.route === "vote") renderVote(); else if (V.route === "results") renderResults(); else renderAdmin();
+  saveDraft();
+}
+// Live guests keep their ballot in progress on the server, so closing the page loses nothing.
+let draftT, draftSent = "";
+function saveDraft(){
+  if (!S.live || S.isOwner || !S.uid || !db) return;
+  const body = (V.stage === "ballot" || V.stage === "review") && V.me ? JSON.stringify({voter: V.me, picks: V.picks, step: V.step, stage: V.stage, editing: !!V.editing}) : "";
+  if (body === draftSent) return;
+  draftSent = body; clearTimeout(draftT);
+  const p = "drafts/" + S.uid;
+  draftT = setTimeout(() => write(p, () => body ? db.doc(p).set({...JSON.parse(body), at: Date.now()}) : S.myDraft ? db.doc(p).delete() : null).catch(() => {}), 300);
+}
+function restoreDraft(){
+  if (UI.restored) return; UI.restored = true;
+  const d = S.myDraft;
+  if (!d || !S.people.some(p => p.id === d.voter) || (V.stage !== "who" && V.stage !== "done")) return;
+  const valid = new Set(S.awards.map(a => a.id)), picks = {};
+  for (const [k, v] of Object.entries(d.picks || {})) if (valid.has(k) && v) picks[k] = v;
+  V.me = d.voter; V.picks = picks; V.step = d.step | 0; V.stage = d.stage === "review" ? "review" : "ballot"; V.editing = true;
+  draftSent = JSON.stringify({voter: V.me, picks: V.picks, step: V.step, stage: V.stage, editing: true});
 }
 
 /* ---------- voter page ---------- */
@@ -582,8 +602,9 @@ function renderAdmin(){
   }) : [h("p", {class: "muted"}, "No awards yet. Add some under Awards.")]));
 
   A.turnout.replaceChildren(...(n ? S.people.map(p => {
-    const v = t.voters.has(p.id);
-    return h("div", {class: "row"}, h("span", {class: "nm"}, p.name), h("span", {class: "pill" + (v ? " live" : "")}, v ? "Voted" : "Waiting"),
+    const v = t.voters.has(p.id), d = !v && S.drafts.find(x => x.voter === p.id);
+    const got = d ? S.awards.filter(a => d.picks && d.picks[a.id]).length : 0;
+    return h("div", {class: "row"}, h("span", {class: "nm"}, p.name), h("span", {class: "pill" + (v ? " live" : "")}, v ? "Voted" : d ? "Voting " + got + "/" + S.awards.length : "Waiting"),
       v ? armed(h("button", {class: "btn slim", type: "button"}, "Clear ballot"), () => clearBallot(p.id)) : null);
   }) : [h("p", {class: "muted"}, "Nobody on the list yet.")]));
 
@@ -624,6 +645,8 @@ function subscribe(){
   }, fail);
   if (S.isOwner) db.collection("votes").onSnapshot(s => { S.ballots = s.docs.map(d => ({id: d.id, ...d.data()})); render(); }, fail);
   else if (S.uid) db.doc("votes/" + S.uid).onSnapshot(s => { S.myBallot = s.exists ? s.data() : null; syncMine(); render(); }, () => {});
+  if (S.isOwner && S.live) db.collection("drafts").onSnapshot(s => { S.drafts = s.docs.map(d => d.data()); render(); }, () => {});
+  if (!S.isOwner && S.live) db.doc("drafts/" + S.uid).onSnapshot(s => { S.myDraft = s.exists ? s.data() : null; if (S.ready) restoreDraft(); render(); }, () => {});
 }
 const STORE_KEY = "ski-trip-awards-v1";
 const SEED = [["a9", "Best dressed", "Sharpest kit on the mountain", "", 1, 2], ["a10", "Best surprise of the trip", "Nobody saw them coming", "", 2, 2], ["a3", "Most improved", "Biggest leap from the first day to the last run", "", 3, 1], ["a11", "Best skier", "Smoothest on two planks", "", 4, 2], ["a12", "Best snowboarder", "Smoothest on one", "", 5, 2], ["a13", "Best content", "Best photos and videos of the trip", "", 6, 2], ["a1", "Tornado in the calm", "Brings the chaos when all is quiet", "", 7, 1], ["a2", "Calm in the storm", "Keeps a cool head when it all kicks off", "", 8, 1], ["a4", "Funnest to ski with", "The one you want on your chairlift", "", 9, 1], ["a5", "Vibes of the group", "Keeps the mood up on and off the slopes", "", 10, 1], ["a6", "Best wipeout", "The most spectacular fall of the trip", "", 11, 1], ["a7", "Dare Devil", "No fear for their life on the slopes", "", 12, 1], ["a8", "Apr\u00e8s-ski champion", "First to the bar, last to leave", "", 13, 1], ["a14", "Eat snow", "", "Most likely to", 14, 2], ["a15", "Be last down the slope", "", "Most likely to", 15, 2], ["a16", "Have no idea how to read the ski map", "", "Most likely to", 16, 2], ["a17", "Steal everyone's content for their Instagram dump", "", "Most likely to", 17, 2], ["a18", "Fall getting off the chairlift", "", "Most likely to", 18, 2], ["a19", "Say \"I'm right behind you\" and not show up for 20 minutes", "", "Most likely to", 19, 2], ["a20", "Hard brake in front of someone and cause a fall", "", "Most likely to", 20, 2], ["a21", "Crash into a ski school kid", "", "Most likely to", 21, 2], ["a22", "Soft life skier", "Here for the vibes", "", 13.1, 3], ["a23", "DJ of the trip", "", "", 13.2, 3], ["a24", "Dancer of the trip", "Always shaking a leg", "", 13.3, 3], ["a25", "Alcoholic of the trip", "", "", 13.4, 3], ["a26", "Gordon Ramsay", "aka Worst diet", "", 13.5, 3], ["a27", "Yapper of the trip", "Talking machine", "", 13.6, 3], ["a28", "Best snow eater", "", "", 13.7, 4], ["a29", "Drip Queen / King", "", "", 13.8, 4], ["a30", "Content Queen / King", "", "", 13.9, 4], ["a31", "Greediest luncher of the trip", "", "", 13.95, 5], ["a32", "Charity award of the year", "", "", 13.96, 6], ["a33", "KDLove Award", "", "", 13.965, 6], ["a34", "The Human Snooze Button", "Impossible to get out of bed", "", 13.97, 6], ["a35", "The Group Mum / Dad", "Always looking after everyone", "", 13.975, 6], ["a36", "The People's Champion", "All-round best vibes of the trip", "", 13.98, 6], ["a37", "All Gear, No Idea", "Looks like a professional, skis like a beginner", "", 13.985, 6]];

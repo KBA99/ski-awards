@@ -12,7 +12,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), crypto
 const PORT = +process.env.PORT || 3000;
 const DATA = path.resolve(process.env.DATA || path.join(__dirname, "data.json"));
 const PAGE = path.join(__dirname, "index.html");
-const DOC_PATH = /^(config\/event|(people|awards|results|votes)\/[A-Za-z0-9_-]{1,64})$/;
+const DOC_PATH = /^(config\/event|(people|awards|results|votes|drafts)\/[A-Za-z0-9_-]{1,64})$/;
 const GUEST_ID = /^g_[A-Za-z0-9_-]{10,64}$/;
 
 let store = {hostKey: process.env.HOST_KEY || "", docs: {}};
@@ -29,12 +29,12 @@ function save(){
 const isHost = key => typeof key === "string" && key.length > 0 && key.length === store.hostKey.length &&
   crypto.timingSafeEqual(Buffer.from(key), Buffer.from(store.hostKey));
 
-// Guests see everything except other people's ballots and the Admin page code.
+// Guests see everything except other people's ballots and drafts, and the Admin page code.
 function view(client){
   if (client.host) return store.docs;
   const out = {};
   for (const [p, d] of Object.entries(store.docs)){
-    if (p.startsWith("votes/") && p !== "votes/" + client.uid) continue;
+    if ((p.startsWith("votes/") || p.startsWith("drafts/")) && p.split("/")[1] !== client.uid) continue;
     if (p === "config/event"){ const {code, ...rest} = d; out[p] = rest; } else out[p] = d;
   }
   return out;
@@ -45,7 +45,7 @@ const broadcast = () => clients.forEach(push);
 setInterval(() => clients.forEach(c => c.res.write(": ping\n\n")), 25000).unref();
 
 function guestMayWrite(op, uid){
-  if (!GUEST_ID.test(uid || "") || op.path !== "votes/" + uid) return false;
+  if (!GUEST_ID.test(uid || "") || (op.path !== "votes/" + uid && op.path !== "drafts/" + uid)) return false;
   if (op.op === "delete") return true;
   const d = op.data;
   return op.op === "set" && d && typeof d.voter === "string" && store.docs["people/" + d.voter] &&
