@@ -1,0 +1,386 @@
+{
+ "hostKey": "",
+ "docs": {
+  "config/event": {
+   "title": "Ski trip awards",
+   "open": true,
+   "allowSelf": false,
+   "code": "",
+   "eid": "mxs5stc2l7iub1"
+  },
+  "people/xmxs5tgptodu9he": {
+   "name": "Kwaku D",
+   "order": 1
+  },
+  "people/xmxs5tj7qzrsxza": {
+   "name": "Kwaku A",
+   "order": 2
+  },
+  "people/xmxs5tl04ozdbh8": {
+   "name": "Adeola",
+   "order": 3
+  },
+  "people/xmxs5tmwpi6b1lk": {
+   "name": "Zoe",
+   "order": 4
+  },
+  "people/xmxs5toa8l8ltut": {
+   "name": "Josh",
+   "order": 5
+  },
+  "people/xmxs5tr6rzit9h7": {
+   "name": "Sope",
+   "order": 6
+  },
+  "people/xmxs5tzr4dr6z9a": {
+   "name": "Nicole",
+   "order": 7
+  },
+  "people/xmxs5u3k4e2xv0b": {
+   "name": "Ife",
+   "order": 8
+  },
+  "people/xmxs5u7xmntc3iw": {
+   "name": "Francesca",
+   "order": 9
+  },
+  "people/xmxs5ua0r9kq7q7": {
+   "name": "Vicky",
+   "order": 10
+  },
+  "people/xmxs5ub21xw555b": {
+   "name": "Jeremy",
+   "order": 11
+  },
+  "people/xmxs68hlpsmv2z3": {
+   "name": "KB",
+   "order": 12
+  },
+  "people/xmxs68tm5gdebmo": {
+   "name": "Segun",
+   "order": 13
+  },
+  "awards/a9": {
+   "name": "Best dressed",
+   "blurb": "Sharpest kit on the mountain",
+   "group": "",
+   "order": 1
+  },
+  "awards/a10": {
+   "name": "Best surprise of the trip",
+   "blurb": "Nobody saw them coming",
+   "group": "",
+   "order": 2
+  },
+  "awards/a3": {
+   "name": "Most improved",
+   "blurb": "Biggest leap from the first day to the last run",
+   "group": "",
+   "order": 3
+  },
+  "awards/a11": {
+   "name": "Best skier",
+   "blurb": "Smoothest on two planks",
+   "group": "",
+   "order": 4
+  },
+  "awards/a12": {
+   "name": "Best snowboarder",
+   "blurb": "Smoothest on one",
+   "group": "",
+   "order": 5
+  },
+  "awards/a13": {
+   "name": "Best content",
+   "blurb": "Best photos and videos of the trip",
+   "group": "",
+   "order": 6
+  },
+  "awards/a1": {
+   "name": "Tornado in the calm",
+   "blurb": "Brings the chaos when all is quiet",
+   "group": "",
+   "order": 7
+  },
+  "awards/a2": {
+   "name": "Calm in the storm",
+   "blurb": "Keeps a cool head when it all kicks off",
+   "group": "",
+   "order": 8
+  },
+  "awards/a4": {
+   "name": "Funnest to ski with",
+   "blurb": "The one you want on your chairlift",
+   "group": "",
+   "order": 9
+  },
+  "awards/a5": {
+   "name": "Vibes of the group",
+   "blurb": "Keeps the mood up on and off the slopes",
+   "group": "",
+   "order": 10
+  },
+  "awards/a6": {
+   "name": "Best wipeout",
+   "blurb": "The most spectacular fall of the trip",
+   "group": "",
+   "order": 11
+  },
+  "awards/a7": {
+   "name": "Dare Devil",
+   "blurb": "No fear for their life on the slopes",
+   "group": "",
+   "order": 12
+  },
+  "awards/a8": {
+   "name": "Apr\u00e8s-ski champion",
+   "blurb": "First to the bar, last to leave",
+   "group": "",
+   "order": 13
+  },
+  "awards/a14": {
+   "name": "Eat snow",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 14
+  },
+  "awards/a15": {
+   "name": "Be last down the slope",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 15
+  },
+  "awards/a16": {
+   "name": "Have no idea how to read the ski map",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 16
+  },
+  "awards/a17": {
+   "name": "Steal everyone's content for their Instagram dump",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 17
+  },
+  "awards/a18": {
+   "name": "Fall getting off the chairlift",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 18
+  },
+  "awards/a19": {
+   "name": "Say \"I'm right behind you\" and not show up for 20 minutes",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 19
+  },
+  "awards/a20": {
+   "name": "Hard brake in front of someone and cause a fall",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 20
+  },
+  "awards/a21": {
+   "name": "Crash into a ski school kid",
+   "blurb": "",
+   "group": "Most likely to",
+   "order": 21
+  },
+  "awards/a22": {
+   "name": "Soft life skier",
+   "blurb": "Here for the vibes",
+   "group": "",
+   "order": 13.1
+  },
+  "awards/a23": {
+   "name": "DJ of the trip",
+   "blurb": "",
+   "group": "",
+   "order": 13.2
+  },
+  "awards/a24": {
+   "name": "Dancer of the trip",
+   "blurb": "Always shaking a leg",
+   "group": "",
+   "order": 13.3
+  },
+  "awards/a25": {
+   "name": "Alcoholic of the trip",
+   "blurb": "",
+   "group": "",
+   "order": 13.4
+  },
+  "awards/a26": {
+   "name": "Gordon Ramsay",
+   "blurb": "aka Worst diet",
+   "group": "",
+   "order": 13.5
+  },
+  "awards/a27": {
+   "name": "Yapper of the trip",
+   "blurb": "Talking machine",
+   "group": "",
+   "order": 13.6
+  },
+  "awards/a28": {
+   "name": "Best snow eater",
+   "blurb": "",
+   "group": "",
+   "order": 13.7
+  },
+  "awards/a29": {
+   "name": "Drip Queen / King",
+   "blurb": "",
+   "group": "",
+   "order": 13.8
+  },
+  "awards/a30": {
+   "name": "Content Queen / King",
+   "blurb": "",
+   "group": "",
+   "order": 13.9
+  },
+  "awards/a31": {
+   "name": "Greediest luncher of the trip",
+   "blurb": "",
+   "group": "",
+   "order": 13.95
+  },
+  "awards/a32": {
+   "name": "Charity award of the year",
+   "blurb": "",
+   "group": "",
+   "order": 13.96
+  },
+  "awards/a33": {
+   "name": "KDLove Award",
+   "blurb": "",
+   "group": "",
+   "order": 13.965
+  },
+  "awards/a34": {
+   "name": "The Human Snooze Button",
+   "blurb": "Impossible to get out of bed",
+   "group": "",
+   "order": 13.97
+  },
+  "awards/a35": {
+   "name": "The Group Mum / Dad",
+   "blurb": "Always looking after everyone",
+   "group": "",
+   "order": 13.975
+  },
+  "awards/a36": {
+   "name": "The People's Champion",
+   "blurb": "All-round best vibes of the trip",
+   "group": "",
+   "order": 13.98
+  },
+  "awards/a37": {
+   "name": "All Gear, No Idea",
+   "blurb": "Looks like a professional, skis like a beginner",
+   "group": "",
+   "order": 13.985
+  },
+  "votes/p_xmxs5tmwpi6b1lk": {
+   "voter": "xmxs5tmwpi6b1lk",
+   "picks": {
+    "a9": "xmxs5tl04ozdbh8",
+    "a10": "xmxs68tm5gdebmo",
+    "a3": "xmxs5u3k4e2xv0b",
+    "a11": "xmxs5tr6rzit9h7",
+    "a12": "xmxs68hlpsmv2z3",
+    "a13": "xmxs68hlpsmv2z3",
+    "a1": "xmxs5u3k4e2xv0b",
+    "a2": "xmxs68hlpsmv2z3",
+    "a4": "xmxs5tr6rzit9h7",
+    "a5": "xmxs68tm5gdebmo",
+    "a6": "xmxs5toa8l8ltut",
+    "a7": "xmxs5tl04ozdbh8",
+    "a8": "xmxs5tr6rzit9h7",
+    "a22": "xmxs5u7xmntc3iw",
+    "a23": "xmxs68tm5gdebmo",
+    "a24": "xmxs68tm5gdebmo",
+    "a25": "xmxs5toa8l8ltut",
+    "a26": "xmxs5tl04ozdbh8",
+    "a27": "xmxs5toa8l8ltut",
+    "a28": "xmxs5toa8l8ltut",
+    "a29": "xmxs5tl04ozdbh8",
+    "a30": "xmxs5tgptodu9he",
+    "a31": "xmxs5toa8l8ltut",
+    "a14": "xmxs5toa8l8ltut",
+    "a15": "xmxs5u3k4e2xv0b",
+    "a16": "xmxs5u3k4e2xv0b",
+    "a17": "xmxs5tgptodu9he",
+    "a18": "xmxs5tr6rzit9h7",
+    "a19": "xmxs5u3k4e2xv0b",
+    "a20": "xmxs5tgptodu9he",
+    "a21": "xmxs5tr6rzit9h7"
+   },
+   "at": 1797582068967
+  },
+  "votes/p_xmxs5tgptodu9he": {
+   "voter": "xmxs5tgptodu9he",
+   "picks": {
+    "a9": "xmxs5tl04ozdbh8",
+    "a10": "xmxs68tm5gdebmo",
+    "a3": "xmxs5tl04ozdbh8",
+    "a11": "xmxs68tm5gdebmo",
+    "a12": "xmxs68hlpsmv2z3",
+    "a13": "xmxs5u3k4e2xv0b",
+    "a1": "xmxs5toa8l8ltut",
+    "a2": "xmxs5tj7qzrsxza",
+    "a4": "xmxs5toa8l8ltut",
+    "a5": "xmxs5tr6rzit9h7",
+    "a6": "xmxs5tmwpi6b1lk",
+    "a7": "xmxs5toa8l8ltut",
+    "a8": "xmxs5toa8l8ltut",
+    "a22": "xmxs5u3k4e2xv0b",
+    "a23": "xmxs68tm5gdebmo",
+    "a24": "xmxs5tr6rzit9h7",
+    "a25": "xmxs5toa8l8ltut",
+    "a27": "xmxs5tr6rzit9h7",
+    "a28": "xmxs5toa8l8ltut",
+    "a29": "xmxs5tl04ozdbh8",
+    "a30": "xmxs5u3k4e2xv0b",
+    "a14": "xmxs5toa8l8ltut",
+    "a15": "xmxs5u3k4e2xv0b",
+    "a16": "xmxs5tl04ozdbh8",
+    "a17": "xmxs5tj7qzrsxza",
+    "a18": "xmxs5ub21xw555b",
+    "a19": "xmxs5tmwpi6b1lk",
+    "a21": "xmxs5toa8l8ltut"
+   },
+   "at": 1797549379501
+  },
+  "votes/p_xmxs5ub21xw555b": {
+   "voter": "xmxs5ub21xw555b",
+   "picks": {
+    "a9": "xmxs5tl04ozdbh8",
+    "a10": "xmxs5tl04ozdbh8",
+    "a3": "xmxs5tzr4dr6z9a",
+    "a11": "xmxs5tl04ozdbh8",
+    "a12": "xmxs68hlpsmv2z3",
+    "a13": "xmxs5u3k4e2xv0b",
+    "a1": "xmxs5toa8l8ltut",
+    "a2": "xmxs5tj7qzrsxza",
+    "a4": "xmxs68tm5gdebmo",
+    "a5": "xmxs68tm5gdebmo",
+    "a6": "xmxs5tgptodu9he",
+    "a7": "xmxs5toa8l8ltut",
+    "a22": "xmxs5u7xmntc3iw",
+    "a23": "xmxs5tr6rzit9h7",
+    "a24": "xmxs68tm5gdebmo",
+    "a25": "xmxs5tr6rzit9h7",
+    "a26": "xmxs5tl04ozdbh8",
+    "a27": "xmxs5toa8l8ltut",
+    "a28": "xmxs5ua0r9kq7q7",
+    "a30": "xmxs5u3k4e2xv0b",
+    "a17": "xmxs5tr6rzit9h7",
+    "a20": "xmxs5tgptodu9he",
+    "a21": "xmxs5tgptodu9he"
+   },
+   "at": 1797586942951
+  }
+ }
+}
